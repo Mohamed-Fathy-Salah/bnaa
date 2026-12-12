@@ -1,4 +1,5 @@
-import type { FlatEstimate } from '../estimate';
+import { Fragment } from 'react';
+import type { ComponentEstimate, FlatEstimate } from '../estimate';
 import { useStore } from '../store';
 import type { Flat } from '../types';
 import { Empty, Stat } from './ui';
@@ -27,6 +28,30 @@ export function Schedule({ flat, est }: { flat: Flat; est: FlatEstimate }) {
         <span>{numRange(est.days)} {t('common.days')}</span>
       </div>
     </div>
+  );
+}
+
+/** Rows for the materials a material is made of, indented by depth. Workmanship and time stay with the parent. */
+function ComponentRows({ components, depth }: { components: ComponentEstimate[]; depth: number }) {
+  const { data, t, label, num, moneyRange } = useStore();
+  return (
+    <>
+      {components.map((c) => {
+        const m = data.materials.find((x) => x.id === c.materialId);
+        return (
+          <Fragment key={c.materialId}>
+            <tr className="small muted">
+              <td style={{ paddingInlineStart: `${0.6 + depth * 1.25}rem` }}>↳ {label(m)}</td>
+              <td>{num(c.qty, 2)} {m ? t(`unit.${m.unit}`) : ''}</td>
+              <td>{moneyRange(c.material)}</td>
+              <td />
+              <td />
+            </tr>
+            <ComponentRows components={c.components} depth={depth + 1} />
+          </Fragment>
+        );
+      })}
+    </>
   );
 }
 
@@ -100,18 +125,22 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
               {est.materials.map((a) => {
                 const m = materials.get(a.materialId);
                 return (
-                  <tr key={a.materialId}>
-                    <td>{label(m)}</td>
-                    <td>{num(a.qty, 2)} {m ? t(`unit.${m.unit}`) : ''}</td>
-                    <td>{moneyRange(a.material)}</td>
-                    <td>{moneyRange(a.worker)}</td>
-                    <td>{numRange(a.days)}</td>
-                  </tr>
+                  <Fragment key={a.materialId}>
+                    <tr>
+                      <td>{label(m)}</td>
+                      <td>{num(a.qty, 2)} {m ? t(`unit.${m.unit}`) : ''}</td>
+                      <td>{moneyRange(a.material)}</td>
+                      <td>{moneyRange(a.worker)}</td>
+                      <td>{numRange(a.days)}</td>
+                    </tr>
+                    <ComponentRows components={a.components} depth={1} />
+                  </Fragment>
                 );
               })}
             </tbody>
           </table>
         </div>
+        {est.materials.some((a) => a.components.length) && <p className="hint">{t('estimate.componentsNote')}</p>}
       </section>
     </div>
   );

@@ -34,6 +34,7 @@ export function normalizeData(raw: unknown): AppData {
       autoAdd: m.autoAdd ?? true,
       factor: m.factor ?? 1,
       basis: m.basis ?? 'manual',
+      components: m.components ?? [],
     })),
     stepTemplates: ((raw.stepTemplates as AppData['stepTemplates']) ?? d.stepTemplates).map((s) => ({
       ...s,

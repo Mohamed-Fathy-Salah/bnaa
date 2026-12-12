@@ -10,10 +10,11 @@ export const defaultRoomCategories = (): Category[] =>
 export const defaultMaterialCategories = (): Category[] =>
   ['plumbing', 'electric', 'plaster', 'insulation', 'tiles', 'gypsum', 'paint', 'doors'].map(mc);
 
-const mat = (key: string, m: Omit<Material, 'id' | 'name' | 'i18nKey'>): Material => ({
+const mat = (key: string, m: Omit<Material, 'id' | 'name' | 'i18nKey' | 'components'>): Material => ({
   id: `m-${key}`,
   name: key,
   i18nKey: `seed.material.${key}`,
+  components: [],
   ...m,
 });
 

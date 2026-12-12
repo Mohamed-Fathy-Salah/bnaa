@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChipSelect, Empty, Field, Modal, NumInput, RangeInput } from '../components/ui';
+import { componentWouldCycle } from '../estimate';
 import { rename, useStore } from '../store';
 import { BASES, UNITS, type Material } from '../types';
 import { rangeOf, uid } from '../utils';
@@ -16,6 +17,7 @@ const blank = (categoryId: string): Material => ({
   daysPerUnit: { from: 0 },
   roomCategoryIds: [],
   autoAdd: true,
+  components: [],
 });
 
 function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => void }) {
@@ -23,6 +25,12 @@ function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => 
   const [m, setM] = useState<Material>(initial);
   const [name, setName] = useState(label(initial));
   const isNew = !data.materials.some((x) => x.id === m.id);
+  // materials that can still be added: not already a component and not containing this one
+  const componentOptions = data.materials.filter(
+    (x) => !m.components.some((c) => c.materialId === x.id) && !componentWouldCycle(data.materials, m.id, x.id),
+  );
+  const setComponent = (i: number, patch: Partial<Material['components'][number]>) =>
+    setM({ ...m, components: m.components.map((c, j) => (j === i ? { ...c, ...patch } : c)) });
 
   const save = () => {
     const nameChanged = name.trim() !== label(initial);
@@ -81,6 +89,41 @@ function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => 
           <input type="checkbox" checked={m.autoAdd} onChange={(e) => setM({ ...m, autoAdd: e.target.checked })} />
           {t('materials.autoAdd')}
         </label>
+        <div className="field span-2">
+          <span className="field-label">{t('materials.components')}</span>
+          {m.components.map((c, i) => {
+            const cm = data.materials.find((x) => x.id === c.materialId);
+            return (
+              <div key={c.materialId} className="row-inline">
+                <select
+                  value={c.materialId}
+                  onChange={(e) => setComponent(i, { materialId: e.target.value })}
+                  aria-label={t('materials.title')}
+                >
+                  {cm && <option value={cm.id}>{label(cm)}</option>}
+                  {componentOptions.map((x) => <option key={x.id} value={x.id}>{label(x)}</option>)}
+                </select>
+                <NumInput className="narrow" value={c.qty} onChange={(v) => setComponent(i, { qty: v ?? 0 })} ariaLabel={t('estimate.qty')} />
+                <span className="muted small">
+                  {t('materials.perUnit', { unit: cm ? t(`unit.${cm.unit}`) : '', parent: t(`unit.${m.unit}`) })}
+                </span>
+                <button className="btn ghost danger" onClick={() => setM({ ...m, components: m.components.filter((_, j) => j !== i) })}>
+                  {t('common.delete')}
+                </button>
+              </div>
+            );
+          })}
+          <div>
+            <button
+              className="btn small"
+              disabled={!componentOptions.length}
+              onClick={() => setM({ ...m, components: [...m.components, { materialId: componentOptions[0].id, qty: 1 }] })}
+            >
+              + {t('materials.addComponent')}
+            </button>
+          </div>
+          <span className="hint">{t('materials.componentsHint')}</span>
+        </div>
       </div>
     </Modal>
   );
@@ -109,7 +152,13 @@ export default function MaterialsPage() {
   const remove = (m: Material) => {
     const used = data.flats.reduce((n, f) => n + f.steps.filter((s) => s.materials.some((x) => x.materialId === m.id)).length, 0);
     const msg = used ? t('materials.inUse', { count: used }) : t('common.confirmDelete', { name: label(m) });
-    if (confirm(msg)) update((d) => ({ ...d, materials: d.materials.filter((x) => x.id !== m.id) }));
+    if (!confirm(msg)) return;
+    update((d) => ({
+      ...d,
+      materials: d.materials
+        .filter((x) => x.id !== m.id)
+        .map((x) => (x.components.some((c) => c.materialId === m.id) ? { ...x, components: x.components.filter((c) => c.materialId !== m.id) } : x)),
+    }));
   };
 
   return (
@@ -143,6 +192,18 @@ export default function MaterialsPage() {
                     {m.basis !== 'manual' && ` × ${m.factor}`} · {t(`unit.${m.unit}`)}
                     {m.roomCategoryIds.length > 0 && ` · ${m.roomCategoryIds.map((id) => label(data.roomCategories.find((c) => c.id === id))).join(', ')}`}
                   </span>
+                  {m.components.length > 0 && (
+                    <span className="muted small">
+                      {t('materials.madeOf', {
+                        list: m.components
+                          .map((c) => {
+                            const cm = data.materials.find((x) => x.id === c.materialId);
+                            return `${c.qty} ${cm ? t(`unit.${cm.unit}`) : ''} ${label(cm)}`;
+                          })
+                          .join(', '),
+                      })}
+                    </span>
+                  )}
                 </div>
                 <dl className="item-facts">
                   <div><dt>{t('estimate.material')}</dt><dd>{moneyRange(rangeOf(m.materialPrice))}</dd></div>

@@ -68,6 +68,11 @@ const en = {
   'materials.empty': 'No materials yet.',
   'materials.sampleNote': 'Prices are samples — edit them to match your market.',
   'materials.inUse': 'This material is used in {count} flat step(s). Delete anyway?',
+  'materials.components': 'Made of',
+  'materials.componentsHint': 'Other materials needed for each unit of this one, e.g. sand and cement per m² of ceramic. Their material price is added to this material’s cost; workmanship and time come from this material only. A component can be made of other materials too.',
+  'materials.addComponent': 'Add component',
+  'materials.perUnit': '{unit} per 1 {parent}',
+  'materials.madeOf': 'Made of: {list}',
 
   'steps.title': 'Finishing steps',
   'steps.subtitle': 'Templates used when adding steps to a flat, in their usual order.',
@@ -169,6 +174,7 @@ const en = {
   'estimate.start': 'Start (day)',
   'estimate.qty': 'Qty',
   'estimate.empty': 'Add rooms and steps to see an estimate.',
+  'estimate.componentsNote': 'Indented rows (↳) are the materials a material is made of. Their cost is already included in the material’s cost above them.',
 
   'actual.title': 'Actual results',
   'actual.start': 'Actual start date',
@@ -368,6 +374,11 @@ const ar: Record<TKey, string> = {
   'materials.empty': 'لا توجد خامات بعد.',
   'materials.sampleNote': 'الأسعار مجرد أمثلة — عدّلها حسب السوق.',
   'materials.inUse': 'هذه الخامة مستخدمة في {count} مرحلة. حذف على أي حال؟',
+  'materials.components': 'مكوّنة من',
+  'materials.componentsHint': 'خامات أخرى تلزم لكل وحدة من هذه الخامة، مثل الرمل والأسمنت لكل م² سيراميك. يُضاف سعرها لتكلفة هذه الخامة، أما المصنعية والوقت فمن هذه الخامة فقط. يمكن أن يكون المكوّن نفسه مكوّنًا من خامات أخرى.',
+  'materials.addComponent': 'إضافة مكوّن',
+  'materials.perUnit': '{unit} لكل 1 {parent}',
+  'materials.madeOf': 'مكوّنة من: {list}',
 
   'steps.title': 'مراحل التشطيب',
   'steps.subtitle': 'قوالب تُستخدم عند إضافة المراحل لشقة، بترتيبها المعتاد.',
@@ -469,6 +480,7 @@ const ar: Record<TKey, string> = {
   'estimate.start': 'البداية (يوم)',
   'estimate.qty': 'الكمية',
   'estimate.empty': 'أضف الغرف والمراحل لرؤية التقدير.',
+  'estimate.componentsNote': 'الصفوف المزاحة (↳) هي الخامات المكوّنة للخامة. تكلفتها محسوبة بالفعل ضمن تكلفة الخامة التي فوقها.',
 
   'actual.title': 'النتائج الفعلية',
   'actual.start': 'تاريخ البدء الفعلي',

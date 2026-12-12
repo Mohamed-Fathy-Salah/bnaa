@@ -31,14 +31,24 @@ export const lineCovers = (scope: MaterialRoomScope, m: Material, r: Room) =>
 
 export const computedQty = (m: Material, r: Room) => basisValue(m.basis, r) * (m.factor || 0);
 
+/** A material used through another material's components. `material` includes its own components' cost. */
+export interface ComponentEstimate {
+  materialId: ID;
+  qty: number;
+  material: MinMax;
+  components: ComponentEstimate[];
+}
+
 export interface LineEstimate {
   stepId: ID;
   materialId: ID;
   roomId: ID;
   qty: number;
+  /** includes the components' cost */
   material: MinMax;
   worker: MinMax;
   days: MinMax;
+  components: ComponentEstimate[];
 }
 
 export interface Totals {
@@ -59,6 +69,7 @@ export interface StepEstimate extends Totals {
 export interface MaterialAggregate extends Totals {
   materialId: ID;
   qty: number;
+  components: ComponentEstimate[];
 }
 
 export interface FlatEstimate extends Totals {
@@ -77,6 +88,54 @@ const accumulate = (t: Totals, l: { material: MinMax; worker: MinMax; days: MinM
   t.days = add(t.days, l.days);
 };
 
+/**
+ * Expands the components needed for `qty` units of `m`, recursively.
+ * Components add only their material price: the parent's workmanship and time already cover using them.
+ * `path` holds the materials being expanded, so a cycle in the data is cut instead of recursing forever.
+ */
+export function expandComponents(m: Material, qty: number, materials: Map<ID, Material>, path = new Set([m.id])): ComponentEstimate[] {
+  const out: ComponentEstimate[] = [];
+  for (const c of m.components ?? []) {
+    const cm = materials.get(c.materialId);
+    if (!cm || path.has(cm.id) || !(c.qty > 0)) continue;
+    const q = qty * c.qty;
+    path.add(cm.id);
+    const components = expandComponents(cm, q, materials, path);
+    path.delete(cm.id);
+    out.push({ materialId: cm.id, qty: q, material: components.reduce((a, x) => add(a, x.material), scale(rangeOf(cm.materialPrice), q)), components });
+  }
+  return out;
+}
+
+/** Adds `from` into `into`, summing entries for the same material at the same level. */
+const mergeComponents = (into: ComponentEstimate[], from: ComponentEstimate[]): ComponentEstimate[] => {
+  for (const c of from) {
+    const e = into.find((x) => x.materialId === c.materialId);
+    if (!e) into.push({ ...c, components: mergeComponents([], c.components) });
+    else {
+      e.qty += c.qty;
+      e.material = add(e.material, c.material);
+      mergeComponents(e.components, c.components);
+    }
+  }
+  return into;
+};
+
+/** Returns true if adding `candidate` as a component of `materialId` would make a material contain itself. */
+export function componentWouldCycle(materials: Material[], materialId: ID, candidate: ID): boolean {
+  const byId = new Map(materials.map((m) => [m.id, m]));
+  const stack = [candidate];
+  const seen = new Set<ID>();
+  while (stack.length) {
+    const cur = stack.pop()!;
+    if (cur === materialId) return true;
+    if (seen.has(cur)) continue;
+    seen.add(cur);
+    stack.push(...(byId.get(cur)?.components ?? []).map((c) => c.materialId));
+  }
+  return false;
+}
+
 export function estimateStepLines(step: FlatStep, flat: Flat, materials: Map<ID, Material>): LineEstimate[] {
   const lines: LineEstimate[] = [];
   for (const sm of step.materials) {
@@ -87,14 +146,16 @@ export function estimateStepLines(step: FlatStep, flat: Flat, materials: Map<ID,
       const override = sm.overrides[room.id];
       const qty = override !== undefined && override !== null && !Number.isNaN(override) ? override : computedQty(m, room);
       if (qty <= 0) continue;
+      const components = expandComponents(m, qty, materials);
       lines.push({
         stepId: step.id,
         materialId: m.id,
         roomId: room.id,
         qty,
-        material: scale(rangeOf(m.materialPrice), qty),
+        material: components.reduce((a, c) => add(a, c.material), scale(rangeOf(m.materialPrice), qty)),
         worker: scale(rangeOf(m.workerPrice), qty),
         days: scale(rangeOf(m.daysPerUnit), qty),
+        components,
       });
     }
   }
@@ -155,9 +216,10 @@ export function estimateFlat(flat: Flat, materialList: Material[]): FlatEstimate
   const agg = new Map<ID, MaterialAggregate>();
   for (const s of steps) {
     for (const l of s.lines) {
-      const a = agg.get(l.materialId) ?? { materialId: l.materialId, qty: 0, ...emptyTotals() };
+      const a = agg.get(l.materialId) ?? { materialId: l.materialId, qty: 0, components: [], ...emptyTotals() };
       a.qty += l.qty;
       accumulate(a, l);
+      mergeComponents(a.components, l.components);
       agg.set(l.materialId, a);
     }
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { estimateFlat, wouldCycle } from './estimate';
+import { componentWouldCycle, estimateFlat, wouldCycle } from './estimate';
 import { duplicateFlat } from './flatOps';
 import type { Flat, FlatStep, Material } from './types';
 import { daysBetween, rangeOf } from './utils';
@@ -16,6 +16,7 @@ const paint: Material = {
   daysPerUnit: { from: 0.1, to: null },
   roomCategoryIds: [],
   autoAdd: true,
+  components: [],
 };
 
 const tiles: Material = {
@@ -96,6 +97,46 @@ describe('estimateFlat', () => {
   it('survives dependency cycles', () => {
     const est = estimateFlat(flat([step('a', 'paint', ['b']), step('b', 'paint', ['a'])]), [paint]);
     expect(Number.isFinite(est.days.max)).toBe(true);
+  });
+});
+
+describe('material components', () => {
+  // 1 m² of tiles needs 0.5 bag of mix; 1 bag of mix needs 2 of cement and 0.1 m³ of sand.
+  const cement: Material = { ...paint, id: 'cement', basis: 'manual', materialPrice: { from: 10 }, workerPrice: { from: 99 }, daysPerUnit: { from: 9 } };
+  const sand: Material = { ...cement, id: 'sand', materialPrice: { from: 100, to: 200 } };
+  const mix: Material = { ...cement, id: 'mix', materialPrice: { from: 0 }, components: [{ materialId: 'cement', qty: 2 }, { materialId: 'sand', qty: 0.1 }] };
+  const tilesWithMix: Material = { ...tiles, components: [{ materialId: 'mix', qty: 0.5 }] };
+  const all = [tilesWithMix, mix, cement, sand];
+
+  it('adds the components material cost through every level, without their workmanship or time', () => {
+    const plain = estimateFlat(flat([step('s1', 'tiles')]), [tiles]);
+    const est = estimateFlat(flat([step('s1', 'tiles')]), all);
+    // 4.4 m² → 2.2 bags of mix → 4.4 cement (44) + 0.22 m³ sand (22–44)
+    expect(est.material.min - plain.material.min).toBeCloseTo(66);
+    expect(est.material.max - plain.material.max).toBeCloseTo(88);
+    expect(est.worker).toEqual(plain.worker);
+    expect(est.days).toEqual(plain.days);
+
+    const [mixEst] = est.materials[0].components;
+    expect(mixEst.materialId).toBe('mix');
+    expect(mixEst.qty).toBeCloseTo(2.2);
+    expect(mixEst.components.map((c) => [c.materialId, +c.qty.toFixed(3)])).toEqual([['cement', 4.4], ['sand', 0.22]]);
+  });
+
+  it('merges components of the same material across rooms', () => {
+    const everywhere = { ...tilesWithMix, roomCategoryIds: [] };
+    const est = estimateFlat(flat([step('s1', 'tiles')]), [everywhere, mix, cement, sand]);
+    expect(est.materials[0].components).toHaveLength(1);
+    expect(est.materials[0].components[0].qty).toBeCloseTo((12 + 4) * 1.1 * 0.5);
+  });
+
+  it('cuts cycles in the data', () => {
+    const loop = { ...mix, components: [...mix.components, { materialId: 'tiles', qty: 1 }] };
+    const est = estimateFlat(flat([step('s1', 'tiles')]), [tilesWithMix, loop, cement, sand]);
+    expect(Number.isFinite(est.material.max)).toBe(true);
+    expect(componentWouldCycle(all, 'cement', 'tiles')).toBe(true);
+    expect(componentWouldCycle(all, 'tiles', 'cement')).toBe(false);
+    expect(componentWouldCycle(all, 'mix', 'mix')).toBe(true);
   });
 });
 

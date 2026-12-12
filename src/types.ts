@@ -31,6 +31,13 @@ export type Unit = (typeof UNITS)[number];
 export const BASES = ['floorArea', 'wallArea', 'ceilingArea', 'perimeter', 'volume', 'perRoom', 'manual'] as const;
 export type QuantityBasis = (typeof BASES)[number];
 
+/** Another material used for each unit of a material, e.g. 0.02 m³ of sand per m² of ceramic. */
+export interface MaterialComponent {
+  materialId: ID;
+  /** units of the component per one unit of the parent material */
+  qty: number;
+}
+
 export interface Material extends Named {
   categoryId: ID;
   unit: Unit;
@@ -47,6 +54,8 @@ export interface Material extends Named {
   roomCategoryIds: ID[];
   /** added automatically when its step is added to a flat */
   autoAdd: boolean;
+  /** materials this one is made of; they may have components of their own but never form a cycle */
+  components: MaterialComponent[];
 }
 
 export interface StepTemplate extends Named {
