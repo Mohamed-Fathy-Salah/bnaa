@@ -2,9 +2,9 @@
 import { writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
-const BG = [31, 111, 92];
-const FG = [255, 255, 255];
-const ACCENT = [247, 196, 84];
+const BG = [180, 71, 31]; // terracotta accent
+const FG = [243, 240, 232]; // paper
+const ACCENT = [232, 166, 132]; // light terracotta for the dimension line
 
 const crcTable = Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -25,24 +25,34 @@ const chunk = (type, data) => {
   return Buffer.concat([len, td, crc]);
 };
 
-/** Building silhouette in a 0..1 coordinate space; `pad` shrinks it for maskable icons. */
+/** A small floor plan with a dimension line above it, in a 0..1 coordinate space; `pad` shrinks it for maskable icons. */
 function pixel(x, y, pad) {
   const u = (x - pad) / (1 - 2 * pad);
   const v = (y - pad) / (1 - 2 * pad);
   const inRect = (x0, y0, x1, y1) => u >= x0 && u < x1 && v >= y0 && v < y1;
-  // window grid inside the tower
-  const isWindow = (x0, y0, cols, rows, w, h, gx, gy) => {
-    for (let c = 0; c < cols; c++)
-      for (let r = 0; r < rows; r++) if (inRect(x0 + c * (w + gx), y0 + r * (h + gy), x0 + c * (w + gx) + w, y0 + r * (h + gy) + h)) return true;
-    return false;
-  };
-  if (isWindow(0.36, 0.3, 3, 3, 0.07, 0.07, 0.045, 0.06)) return BG;
-  if (isWindow(0.18, 0.5, 1, 2, 0.06, 0.07, 0, 0.06)) return BG;
-  if (inRect(0.47, 0.72, 0.53, 0.8)) return BG; // door
-  if (inRect(0.32, 0.24, 0.72, 0.8)) return FG; // tower
-  if (inRect(0.14, 0.44, 0.32, 0.8)) return FG; // annex
-  if (inRect(0.1, 0.8, 0.9, 0.84)) return ACCENT; // ground
-  if (inRect(0.66, 0.14, 0.86, 0.17) || inRect(0.66, 0.14, 0.69, 0.24)) return ACCENT; // crane arm
+  const t = 0.055; // wall thickness
+  const [L, T, R, B] = [0.16, 0.3, 0.84, 0.84];
+
+  // dimension line spanning the plan, with end ticks
+  if (inRect(L, 0.165, R, 0.185) || inRect(L, 0.13, L + 0.02, 0.22) || inRect(R - 0.02, 0.13, R, 0.22)) return ACCENT;
+
+  const doors = [
+    [0.58, B - t, 0.74, B], // entrance in the bottom wall
+    [0.44, 0.4, 0.44 + t, 0.52], // into the top-left room
+    [0.44, 0.68, 0.44 + t, 0.78], // into the bottom-left room
+    [0.62, 0.56, 0.74, 0.56 + t], // into the top-right room
+  ];
+  if (doors.some((d) => inRect(...d))) return BG;
+  const walls = [
+    [L, T, R, T + t], // top
+    [L, B - t, R, B], // bottom
+    [L, T, L + t, B], // left
+    [R - t, T, R, B], // right
+    [0.44, T, 0.44 + t, B], // vertical partition
+    [L, 0.6, 0.44, 0.6 + t], // left rooms split
+    [0.44, 0.56, R, 0.56 + t], // right rooms split
+  ];
+  if (walls.some((w) => inRect(...w))) return FG;
   return BG;
 }
 
