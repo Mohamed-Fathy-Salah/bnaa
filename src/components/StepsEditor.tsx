@@ -4,6 +4,7 @@ import { customStep, newLine, stepFromTemplate } from '../flatOps';
 import { rename, useStore } from '../store';
 import type { Flat, FlatStep, Material, MaterialRoomScope, RoomScope, StepMaterial } from '../types';
 import { ChipSelect, Empty, moveItem, NumInput } from './ui';
+import Icon from './Icon';
 
 type SetFlat = (fn: (f: Flat) => Flat) => void;
 
@@ -77,9 +78,9 @@ function MaterialLine({
           {listed.map((m) => <option key={m.id} value={m.id}>{label(m)}</option>)}
         </select>
         <button className="btn ghost small" onClick={() => setOpen(!open)} aria-expanded={open}>
-          {num(total, 2)} {unit} {open ? '▴' : '▾'}
+          {num(total, 2)} {unit} <Icon name={open ? 'up' : 'down'} size={16} />
         </button>
-        <button className="icon-btn danger" onClick={onRemove} aria-label={t('common.delete')}>✕</button>
+        <button className="icon-btn danger" onClick={onRemove} aria-label={t('common.delete')}><Icon name="close" /></button>
       </div>
       <RoomScopePicker flat={flat} value={line.roomIds} allowAuto onChange={(v) => onChange({ ...line, roomIds: v })} />
       {open && (
@@ -161,18 +162,20 @@ function StepCard({
     <details className="card step-card">
       <summary>
         <span className="order-num">{index + 1}</span>
-        <span className="step-title">{label(step)}</span>
-        {est && (
-          <span className="muted small step-summary">
-            {numRange(est.days)} {t('common.days')} · {moneyRange(est.total)}
-          </span>
-        )}
+        <span className="step-heading">
+          <span className="step-title">{label(step)}</span>
+          {est && (
+            <span className="muted small step-summary">
+              {numRange(est.days)} {t('common.days')} · {moneyRange(est.total)}
+            </span>
+          )}
+        </span>
       </summary>
       <div className="step-body">
         <div className="row-inline">
           <input value={label(step)} aria-label={t('common.name')} onChange={(e) => setStep((s) => rename(s, e.target.value))} />
-          <button className="icon-btn" disabled={index === 0} aria-label={t('common.moveUp')} onClick={() => setFlat((f) => ({ ...f, steps: moveItem(f.steps, index, -1) }))}>▲</button>
-          <button className="icon-btn" disabled={index === flat.steps.length - 1} aria-label={t('common.moveDown')} onClick={() => setFlat((f) => ({ ...f, steps: moveItem(f.steps, index, 1) }))}>▼</button>
+          <button className="icon-btn" disabled={index === 0} aria-label={t('common.moveUp')} onClick={() => setFlat((f) => ({ ...f, steps: moveItem(f.steps, index, -1) }))}><Icon name="up" /></button>
+          <button className="icon-btn" disabled={index === flat.steps.length - 1} aria-label={t('common.moveDown')} onClick={() => setFlat((f) => ({ ...f, steps: moveItem(f.steps, index, 1) }))}><Icon name="down" /></button>
           <button className="btn ghost danger" onClick={remove}>{t('common.delete')}</button>
         </div>
 

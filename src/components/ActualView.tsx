@@ -5,6 +5,7 @@ import type { Flat, MinMax, StepActual } from '../types';
 import { daysBetween, mid } from '../utils';
 import ReceiptScan from './ReceiptScan';
 import { Field, NumInput } from './ui';
+import Icon from './Icon';
 
 interface Row {
   key: string;
@@ -18,7 +19,7 @@ function CompareTable({ rows }: { rows: Row[] }) {
   const { t, num, money, moneyRange, numRange } = useStore();
   return (
     <div className="table-wrap">
-      <table className="table">
+      <table className="table stack">
         <thead>
           <tr>
             <th />
@@ -37,15 +38,15 @@ function CompareTable({ rows }: { rows: Row[] }) {
             return (
               <tr key={r.key}>
                 <th scope="row">{r.label}</th>
-                <td>{r.money ? moneyRange(r.est) : numRange(r.est)}</td>
-                <td>{fmt(r.actual)}</td>
-                <td className={`diff ${status}`}>
+                <td data-label={t('actual.estimated')}>{r.money ? moneyRange(r.est) : numRange(r.est)}</td>
+                <td data-label={t('actual.actual')}>{fmt(r.actual)}</td>
+                <td data-label={t('actual.diff')} className={`diff ${status}`}>
                   {diff > 0 ? '+' : ''}
                   {fmt(diff)}
                   {m > 0 && ` (${diff > 0 ? '+' : ''}${num((diff / m) * 100, 0)}%)`}
                   <span className="small"> · {t(`actual.${status}`)}</span>
                 </td>
-                <td>{m > 0 ? num(r.actual / m, 2) : '—'}</td>
+                <td data-label={t('actual.ratio')}>{m > 0 ? num(r.actual / m, 2) : '—'}</td>
               </tr>
             );
           })}
@@ -89,7 +90,7 @@ export default function ActualView({ flat, est, setFlat }: { flat: Flat; est: Fl
       <section className="card">
         <div className="card-head">
           <h2>{t('actual.title')}</h2>
-          <button className="btn" onClick={() => setScanning(true)}>🧾 {t('receipt.scan')}</button>
+          <button className="btn" onClick={() => setScanning(true)}><Icon name="receipt" /> {t('receipt.scan')}</button>
         </div>
         <div className="form-grid">
           <Field label={t('actual.start')}>
@@ -123,7 +124,7 @@ export default function ActualView({ flat, est, setFlat }: { flat: Flat; est: Fl
         <section className="card">
           <h2>{t('actual.perStep')}</h2>
           <div className="table-wrap">
-            <table className="table">
+            <table className="table stack">
               <thead>
                 <tr>
                   <th>{t('estimate.step')}</th>
@@ -136,9 +137,9 @@ export default function ActualView({ flat, est, setFlat }: { flat: Flat; est: Fl
                 {flat.steps.map((s) => (
                   <tr key={s.id}>
                     <td>{label(s)}</td>
-                    <td><NumInput className="narrow" value={s.actual?.days} onChange={(v) => setStepActual(s.id, { days: v })} /></td>
-                    <td><NumInput className="narrow" value={s.actual?.materialCost} onChange={(v) => setStepActual(s.id, { materialCost: v })} /></td>
-                    <td><NumInput className="narrow" value={s.actual?.workerCost} onChange={(v) => setStepActual(s.id, { workerCost: v })} /></td>
+                    <td data-label={t('actual.days')}><NumInput className="narrow" value={s.actual?.days} onChange={(v) => setStepActual(s.id, { days: v })} ariaLabel={`${label(s)} · ${t('actual.days')}`} /></td>
+                    <td data-label={t('estimate.material')}><NumInput className="narrow" value={s.actual?.materialCost} onChange={(v) => setStepActual(s.id, { materialCost: v })} ariaLabel={`${label(s)} · ${t('estimate.material')}`} /></td>
+                    <td data-label={t('estimate.worker')}><NumInput className="narrow" value={s.actual?.workerCost} onChange={(v) => setStepActual(s.id, { workerCost: v })} ariaLabel={`${label(s)} · ${t('estimate.worker')}`} /></td>
                   </tr>
                 ))}
               </tbody>

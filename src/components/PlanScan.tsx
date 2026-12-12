@@ -94,10 +94,9 @@ export default function PlanScan({ setFlat, onClose }: { setFlat: (fn: (f: Flat)
         <>
           <p className="muted">{t('plan.review')}</p>
           <div className="table-wrap">
-            <table className="table compact">
+            <table className="table compact stack">
               <thead>
                 <tr>
-                  <th />
                   <th>{t('common.name')}</th>
                   <th>{t('common.category')}</th>
                   <th>{t('rooms.length')}</th>
@@ -108,25 +107,28 @@ export default function PlanScan({ setFlat, onClose }: { setFlat: (fn: (f: Flat)
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i} className={r.include ? '' : 'muted'}>
-                    <td><input type="checkbox" checked={r.include} onChange={(e) => setRow(i, { include: e.target.checked })} aria-label={r.name} /></td>
-                    <td><input value={r.name} onChange={(e) => setRow(i, { name: e.target.value })} aria-label={t('common.name')} /></td>
                     <td>
+                      <div className="check-cell">
+                        <input type="checkbox" checked={r.include} onChange={(e) => setRow(i, { include: e.target.checked })} aria-label={r.name} />
+                        <input value={r.name} onChange={(e) => setRow(i, { name: e.target.value })} aria-label={t('common.name')} />
+                      </div>
+                    </td>
+                    <td data-label={t('common.category')}>
                       <select value={r.categoryId} onChange={(e) => setRow(i, { categoryId: e.target.value })} aria-label={t('common.category')}>
                         {!r.categoryId && <option value="">{t('plan.noCategory')}</option>}
                         {data.roomCategories.map((c) => <option key={c.id} value={c.id}>{label(c)}</option>)}
                       </select>
                     </td>
-                    <td><NumInput className="narrow" value={r.length} onChange={(v) => setRow(i, { length: v ?? 0 })} ariaLabel={t('rooms.length')} /></td>
-                    <td><NumInput className="narrow" value={r.width} onChange={(v) => setRow(i, { width: v ?? 0 })} ariaLabel={t('rooms.width')} /></td>
-                    <td className="small">{num(r.length * r.width, 2)} {t('unit.m2')}</td>
+                    <td data-label={t('rooms.length')}><NumInput className="narrow" value={r.length} onChange={(v) => setRow(i, { length: v ?? 0 })} ariaLabel={t('rooms.length')} /></td>
+                    <td data-label={t('rooms.width')}><NumInput className="narrow" value={r.width} onChange={(v) => setRow(i, { width: v ?? 0 })} ariaLabel={t('rooms.width')} /></td>
+                    <td data-label={t('rooms.floor')} className="num">{num(r.length * r.width, 2)} {t('unit.m2')}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
                 <tr>
-                  <td />
                   <th colSpan={4}>{t('common.total')}</th>
-                  <td className="small">{num(totalFloor, 2)} {t('unit.m2')}</td>
+                  <td>{num(totalFloor, 2)} {t('unit.m2')}</td>
                 </tr>
               </tfoot>
             </table>

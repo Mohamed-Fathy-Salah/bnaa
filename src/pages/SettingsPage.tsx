@@ -6,6 +6,7 @@ import { promptInstall, usePwa } from '../pwa';
 import { normalizeData, useStore } from '../store';
 import type { Lang } from '../types';
 import { downloadFile, todayISO } from '../utils';
+import Icon from '../components/Icon';
 
 export default function SettingsPage() {
   const { data, update, replace, t } = useStore();
@@ -62,9 +63,9 @@ export default function SettingsPage() {
         <p className="muted">{t('settings.dataHint')}</p>
         <div className="btn-row">
           <button className="btn primary" onClick={() => downloadFile(`bnaa-backup-${todayISO()}.json`, JSON.stringify(data, null, 2))}>
-            ⬇ {t('settings.export')}
+            <Icon name="download" /> {t('settings.export')}
           </button>
-          <button className="btn" onClick={() => fileRef.current?.click()}>⬆ {t('settings.import')}</button>
+          <button className="btn" onClick={() => fileRef.current?.click()}><Icon name="upload" /> {t('settings.import')}</button>
           <input
             ref={fileRef}
             type="file"

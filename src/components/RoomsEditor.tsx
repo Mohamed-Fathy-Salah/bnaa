@@ -5,6 +5,7 @@ import type { Flat, Room } from '../types';
 import { uid } from '../utils';
 import PlanScan from './PlanScan';
 import { Empty, Field, NumInput } from './ui';
+import Icon from './Icon';
 
 export default function RoomsEditor({ flat, setFlat }: { flat: Flat; setFlat: (fn: (f: Flat) => Flat) => void }) {
   const { data, t, label, num } = useStore();
@@ -72,7 +73,7 @@ export default function RoomsEditor({ flat, setFlat }: { flat: Flat; setFlat: (f
       </div>
       <div className="btn-row">
         <button className="btn primary" onClick={addRoom}>+ {t('rooms.add')}</button>
-        <button className="btn" onClick={() => setScanning(true)}>📐 {t('plan.scan')}</button>
+        <button className="btn" onClick={() => setScanning(true)}><Icon name="plan" /> {t('plan.scan')}</button>
         {flat.rooms.length > 0 && (
           <span className="muted">
             {t('common.total')}: {num(totalFloor, 2)} {t('unit.m2')}

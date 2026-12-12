@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useStore } from '../store';
 import type { ID, Named, Range } from '../types';
+import Icon from './Icon';
 
 const toStr = (v: number | null | undefined) => (v === undefined || v === null || Number.isNaN(v) ? '' : String(v));
 
@@ -88,7 +89,7 @@ export function Modal({ title, onClose, children, footer }: { title: string; onC
       <div className="modal" role="dialog" aria-modal="true" aria-label={title}>
         <header className="modal-header">
           <h2>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}>✕</button>
+          <button className="icon-btn" onClick={onClose} aria-label={t('common.close')}><Icon name="close" size={20} /></button>
         </header>
         <div className="modal-body">{children}</div>
         {footer && <footer className="modal-footer">{footer}</footer>}
@@ -140,9 +141,9 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
   );
 }
 
-export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
+export function Stat({ label, value, sub, lead }: { label: string; value: ReactNode; sub?: ReactNode; lead?: boolean }) {
   return (
-    <div className="stat">
+    <div className={lead ? 'stat lead' : 'stat'}>
       <div className="stat-label">{label}</div>
       <div className="stat-value">{value}</div>
       {sub && <div className="stat-sub">{sub}</div>}

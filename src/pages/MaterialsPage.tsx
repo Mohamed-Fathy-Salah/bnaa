@@ -4,6 +4,7 @@ import { componentWouldCycle, daysPerUnitOf } from '../estimate';
 import { rename, useStore } from '../store';
 import { BASES, UNITS, type Material } from '../types';
 import { flipRange, rangeOf, uid } from '../utils';
+import Icon from '../components/Icon';
 
 const blank = (categoryId: string): Material => ({
   id: uid(),
@@ -101,7 +102,7 @@ function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => 
               )
             }
           >
-            ⇄ {m.timeEntry === 'unitsPerDay' ? t('materials.daysPerUnit') : t('materials.unitsPerDay', { unit: t(`unit.${m.unit}`) })}
+            <Icon name="swap" size={16} /> {m.timeEntry === 'unitsPerDay' ? t('materials.daysPerUnit') : t('materials.unitsPerDay', { unit: t(`unit.${m.unit}`) })}
           </button>
         </div>
         <div className="field span-2">
@@ -118,7 +119,7 @@ function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => 
           {m.components.map((c, i) => {
             const cm = data.materials.find((x) => x.id === c.materialId);
             return (
-              <div key={c.materialId} className="row-inline">
+              <div key={c.materialId} className="row-inline component-row">
                 <select
                   value={c.materialId}
                   onChange={(e) => setComponent(i, { materialId: e.target.value })}
@@ -131,8 +132,8 @@ function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => 
                 <span className="muted small">
                   {t('materials.perUnit', { unit: cm ? t(`unit.${cm.unit}`) : '', parent: t(`unit.${m.unit}`) })}
                 </span>
-                <button className="btn ghost danger" onClick={() => setM({ ...m, components: m.components.filter((_, j) => j !== i) })}>
-                  {t('common.delete')}
+                <button className="icon-btn danger" aria-label={t('common.delete')} onClick={() => setM({ ...m, components: m.components.filter((_, j) => j !== i) })}>
+                  <Icon name="close" />
                 </button>
               </div>
             );

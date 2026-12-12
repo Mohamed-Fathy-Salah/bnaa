@@ -117,10 +117,9 @@ export default function ReceiptScan({ flat, setFlat, onClose }: { flat: Flat; se
             {receipt.total > 0 && ` · ${t('receipt.printedTotal')}: ${money(receipt.total)}`}
           </p>
           <div className="table-wrap">
-            <table className="table compact">
+            <table className="table compact stack">
               <thead>
                 <tr>
-                  <th />
                   <th>{t('receipt.item')}</th>
                   <th>{t('receipt.amount')}</th>
                   <th>{t('receipt.kind')}</th>
@@ -130,19 +129,23 @@ export default function ReceiptScan({ flat, setFlat, onClose }: { flat: Flat; se
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i} className={r.include ? '' : 'muted'}>
-                    <td><input type="checkbox" checked={r.include} onChange={(e) => setRow(i, { include: e.target.checked })} aria-label={r.description} /></td>
                     <td>
-                      {r.description}
-                      {r.quantity > 0 && r.unitPrice > 0 && <div className="small muted">{r.quantity} × {money(r.unitPrice)}</div>}
+                      <label className="check-cell">
+                        <input type="checkbox" checked={r.include} onChange={(e) => setRow(i, { include: e.target.checked })} />
+                        <span>
+                          {r.description}
+                          {r.quantity > 0 && r.unitPrice > 0 && <span className="small muted"> · {r.quantity} × {money(r.unitPrice)}</span>}
+                        </span>
+                      </label>
                     </td>
-                    <td><NumInput className="narrow" min={-Infinity} value={r.total} onChange={(v) => setRow(i, { total: v ?? 0 })} ariaLabel={t('receipt.amount')} /></td>
-                    <td>
+                    <td data-label={t('receipt.amount')}><NumInput className="narrow" min={-Infinity} value={r.total} onChange={(v) => setRow(i, { total: v ?? 0 })} ariaLabel={t('receipt.amount')} /></td>
+                    <td data-label={t('receipt.kind')}>
                       <select value={r.kind} onChange={(e) => setRow(i, { kind: e.target.value as CostKind })} aria-label={t('receipt.kind')}>
                         <option value="material">{t('estimate.material')}</option>
                         <option value="worker">{t('estimate.worker')}</option>
                       </select>
                     </td>
-                    <td>
+                    <td data-label={t('estimate.step')}>
                       <select value={r.stepId} onChange={(e) => setRow(i, { stepId: e.target.value })} aria-label={t('estimate.step')}>
                         <option value="">{t('receipt.noStep')}</option>
                         {flat.steps.map((s) => <option key={s.id} value={s.id}>{label(s)}</option>)}
@@ -153,7 +156,6 @@ export default function ReceiptScan({ flat, setFlat, onClose }: { flat: Flat; se
               </tbody>
               <tfoot>
                 <tr>
-                  <td />
                   <th>{t('common.total')}</th>
                   <td colSpan={3}>
                     {money(linesTotal)}

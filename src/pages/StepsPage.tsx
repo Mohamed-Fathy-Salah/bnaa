@@ -3,6 +3,7 @@ import { ChipSelect, Empty, Field, Modal, moveItem } from '../components/ui';
 import { rename, useStore } from '../store';
 import type { StepTemplate } from '../types';
 import { uid } from '../utils';
+import Icon from '../components/Icon';
 
 function StepForm({ initial, onClose }: { initial: StepTemplate; onClose: () => void }) {
   const { data, update, t, label } = useStore();
@@ -68,9 +69,9 @@ export default function StepsPage() {
         {list.map((s, i) => (
           <li key={s.id} className="card item">
             <div className="order-btns">
-              <button className="icon-btn" disabled={i === 0} aria-label={t('common.moveUp')} onClick={() => setList((l) => moveItem(l, i, -1))}>▲</button>
+              <button className="icon-btn" disabled={i === 0} aria-label={t('common.moveUp')} onClick={() => setList((l) => moveItem(l, i, -1))}><Icon name="up" /></button>
               <span className="order-num">{i + 1}</span>
-              <button className="icon-btn" disabled={i === list.length - 1} aria-label={t('common.moveDown')} onClick={() => setList((l) => moveItem(l, i, 1))}>▼</button>
+              <button className="icon-btn" disabled={i === list.length - 1} aria-label={t('common.moveDown')} onClick={() => setList((l) => moveItem(l, i, 1))}><Icon name="down" /></button>
             </div>
             <div className="item-main">
               <strong>{label(s)}</strong>
@@ -79,7 +80,7 @@ export default function StepsPage() {
                   <span key={id} className="chip on">{label(data.materialCategories.find((c) => c.id === id))}</span>
                 ))}
               </div>
-              {s.parallelWithPrevious && i > 0 && <span className="badge">⇉ {t('steps.parallelShort')}</span>}
+              {s.parallelWithPrevious && i > 0 && <span className="badge"><Icon name="parallel" size={14} /> {t('steps.parallelShort')}</span>}
             </div>
             <div className="item-actions">
               <button className="btn ghost" onClick={() => setEditing(s)}>{t('common.edit')}</button>

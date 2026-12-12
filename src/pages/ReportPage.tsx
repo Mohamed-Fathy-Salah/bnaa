@@ -5,6 +5,7 @@ import { flatArea } from '../flatOps';
 import { useStore } from '../store';
 import type { Flat, ID, MinMax } from '../types';
 import { add, zero } from '../utils';
+import Icon from '../components/Icon';
 
 const maxOf = (a: MinMax, b: MinMax): MinMax => ({ min: Math.max(a.min, b.min), max: Math.max(a.max, b.max) });
 
@@ -62,7 +63,7 @@ export default function ReportPage({ ids }: { ids: ID[] }) {
         <a className="back-link" href="#/flats"><span className="flip">←</span> {t('nav.flats')}</a>
         <div className="btn-row">
           <span className="muted small">{t('report.pdfHint')}</span>
-          <button className="btn primary" onClick={() => window.print()}>⬇ {t('report.pdf')}</button>
+          <button className="btn primary" onClick={() => window.print()}><Icon name="download" /> {t('report.pdf')}</button>
         </div>
       </div>
 

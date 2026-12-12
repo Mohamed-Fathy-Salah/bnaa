@@ -1,3 +1,4 @@
+import Icon, { type IconName } from './components/Icon';
 import type { TKey } from './i18n';
 import CategoriesPage from './pages/CategoriesPage';
 import FlatPage from './pages/FlatPage';
@@ -10,12 +11,12 @@ import { applyUpdate, usePwa } from './pwa';
 import { useRoute } from './router';
 import { useStore } from './store';
 
-const NAV: { path: string; key: TKey; icon: string }[] = [
-  { path: 'flats', key: 'nav.flats', icon: '🏠' },
-  { path: 'materials', key: 'nav.materials', icon: '🧱' },
-  { path: 'steps', key: 'nav.steps', icon: '🪜' },
-  { path: 'categories', key: 'nav.categories', icon: '🏷️' },
-  { path: 'settings', key: 'nav.settings', icon: '⚙️' },
+const NAV: { path: string; key: TKey; icon: IconName }[] = [
+  { path: 'flats', key: 'nav.flats', icon: 'flats' },
+  { path: 'materials', key: 'nav.materials', icon: 'materials' },
+  { path: 'steps', key: 'nav.steps', icon: 'steps' },
+  { path: 'categories', key: 'nav.categories', icon: 'categories' },
+  { path: 'settings', key: 'nav.settings', icon: 'settings' },
 ];
 
 export default function App() {
@@ -39,11 +40,8 @@ export default function App() {
     <div className="app">
       <header className="topbar no-print">
         <a href="#/flats" className="brand">
-          <span className="brand-mark">🏗️</span>
-          <span>
-            <strong>{t('appName')}</strong>
-            <small>{t('appTagline')}</small>
-          </span>
+          <strong>{t('appName')}</strong>
+          <small>{t('appTagline')}</small>
         </a>
         <nav className="nav desktop-nav">
           {NAV.map((n) => (
@@ -70,7 +68,7 @@ export default function App() {
       <nav className="nav mobile-nav no-print">
         {NAV.map((n) => (
           <a key={n.path} href={`#/${n.path}`} className={section === n.path ? 'active' : ''}>
-            <span aria-hidden>{n.icon}</span>
+            <Icon name={n.icon} size={22} />
             <span>{t(n.key)}</span>
           </a>
         ))}

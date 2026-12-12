@@ -40,8 +40,8 @@ function ComponentRows({ components, depth }: { components: ComponentEstimate[];
         const m = data.materials.find((x) => x.id === c.materialId);
         return (
           <Fragment key={c.materialId}>
-            <tr className="small muted">
-              <td style={{ paddingInlineStart: `${0.6 + depth * 1.25}rem` }}>↳ {label(m)}</td>
+            <tr className="sub">
+              <td style={{ paddingInlineStart: `${depth * 1}rem` }}>{label(m)}</td>
               <td>{num(c.qty, 2)} {m ? t(`unit.${m.unit}`) : ''}</td>
               <td>{moneyRange(c.material)}</td>
               <td />
@@ -63,9 +63,9 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
   return (
     <div>
       <div className="stats">
+        <Stat lead label={t('estimate.total')} value={moneyRange(est.total)} />
         <Stat label={t('estimate.material')} value={moneyRange(est.material)} />
         <Stat label={t('estimate.worker')} value={moneyRange(est.worker)} />
-        <Stat label={t('estimate.total')} value={moneyRange(est.total)} />
         <Stat
           label={t('estimate.duration')}
           value={`${numRange(est.days)} ${t('common.days')}`}
@@ -81,7 +81,7 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
       <section className="card">
         <h2>{t('estimate.byStep')}</h2>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table stack">
             <thead>
               <tr>
                 <th>{t('estimate.step')}</th>
@@ -96,11 +96,11 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
               {est.steps.map((s) => (
                 <tr key={s.stepId}>
                   <td>{label(flat.steps.find((x) => x.id === s.stepId))}</td>
-                  <td>{numRange(s.start)}</td>
-                  <td>{numRange(s.days)}</td>
-                  <td>{moneyRange(s.material)}</td>
-                  <td>{moneyRange(s.worker)}</td>
-                  <td>{moneyRange(s.total)}</td>
+                  <td data-label={t('estimate.start')}>{numRange(s.start)}</td>
+                  <td data-label={t('estimate.duration')}>{numRange(s.days)}</td>
+                  <td data-label={t('estimate.material')}>{moneyRange(s.material)}</td>
+                  <td data-label={t('estimate.worker')}>{moneyRange(s.worker)}</td>
+                  <td data-label={t('common.total')}>{moneyRange(s.total)}</td>
                 </tr>
               ))}
             </tbody>
@@ -111,7 +111,7 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
       <section className="card">
         <h2>{t('estimate.byMaterial')}</h2>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table stack">
             <thead>
               <tr>
                 <th>{t('materials.title')}</th>
@@ -128,10 +128,10 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
                   <Fragment key={a.materialId}>
                     <tr>
                       <td>{label(m)}</td>
-                      <td>{num(a.qty, 2)} {m ? t(`unit.${m.unit}`) : ''}</td>
-                      <td>{moneyRange(a.material)}</td>
-                      <td>{moneyRange(a.worker)}</td>
-                      <td>{numRange(a.days)}</td>
+                      <td data-label={t('estimate.qty')}>{num(a.qty, 2)} {m ? t(`unit.${m.unit}`) : ''}</td>
+                      <td data-label={t('estimate.material')}>{moneyRange(a.material)}</td>
+                      <td data-label={t('estimate.worker')}>{moneyRange(a.worker)}</td>
+                      <td data-label={t('report.workerDays')}>{numRange(a.days)}</td>
                     </tr>
                     <ComponentRows components={a.components} depth={1} />
                   </Fragment>
@@ -147,7 +147,7 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
         <h2>{t('estimate.shopping')}</h2>
         <p className="muted">{t('estimate.shoppingHint')}</p>
         <div className="table-wrap">
-          <table className="table">
+          <table className="table stack">
             <thead>
               <tr>
                 <th>{t('materials.title')}</th>
@@ -165,14 +165,14 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
                   <Fragment key={p.materialId}>
                     <tr>
                       <td>{label(m)}</td>
-                      <td>{num(p.qty, 2)} {unit}</td>
-                      <td>{moneyRange(p.material)}</td>
+                      <td data-label={t('estimate.qty')}>{num(p.qty, 2)} {unit}</td>
+                      <td data-label={t('estimate.material')}>{moneyRange(p.material)}</td>
                     </tr>
                     {showSources &&
                       p.sources.map((s) => (
-                        <tr key={`${s.stepId}/${s.via.join('/')}`} className="small muted">
-                          <td style={{ paddingInlineStart: '1.85rem' }}>
-                            ↳ {label(flat.steps.find((x) => x.id === s.stepId))} ·{' '}
+                        <tr key={`${s.stepId}/${s.via.join('/')}`} className="sub">
+                          <td style={{ paddingInlineStart: '1rem' }}>
+                            {label(flat.steps.find((x) => x.id === s.stepId))} ·{' '}
                             {s.via.length ? s.via.map((id) => label(materials.get(id))).join(' › ') : t('estimate.direct')}
                           </td>
                           <td>{num(s.qty, 2)} {unit}</td>

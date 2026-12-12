@@ -5,6 +5,7 @@ import { flatArea, newFlat } from '../flatOps';
 import { navigate } from '../router';
 import { useStore } from '../store';
 import type { ID } from '../types';
+import Icon from '../components/Icon';
 
 export default function FlatsPage() {
   const { data, update, t, num, moneyRange, numRange, date } = useStore();
@@ -63,7 +64,7 @@ export default function FlatsPage() {
             {t('common.selectAll')}
           </label>
           <button className="btn primary" disabled={!selected.length} onClick={() => navigate(`/report?ids=${selected.join(',')}`)}>
-            📄 {t('flats.report', { count: selected.length })}
+            <Icon name="report" /> {t('flats.report', { count: selected.length })}
           </button>
         </div>
       )}

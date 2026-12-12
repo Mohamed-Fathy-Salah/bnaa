@@ -178,7 +178,7 @@ const en = {
   'estimate.shopping': 'Shopping list',
   'estimate.shoppingHint': 'Everything to buy, with each material counted once across all steps, including what goes into other materials. Indented rows show where it is used.',
   'estimate.direct': 'used directly',
-  'estimate.componentsNote': 'Indented rows (↳) are the materials a material is made of. Their cost is already included in the material’s cost above them.',
+  'estimate.componentsNote': 'Indented rows are the materials a material is made of. Their cost is already included in the material’s cost above them.',
 
   'actual.title': 'Actual results',
   'actual.start': 'Actual start date',
@@ -488,7 +488,7 @@ const ar: Record<TKey, string> = {
   'estimate.shopping': 'قائمة المشتريات',
   'estimate.shoppingHint': 'كل ما يلزم شراؤه، وكل خامة محسوبة مرة واحدة عبر كل المراحل، بما فيها ما يدخل في خامات أخرى. الصفوف المزاحة توضح أين تُستخدم.',
   'estimate.direct': 'مباشرة',
-  'estimate.componentsNote': 'الصفوف المزاحة (↳) هي الخامات المكوّنة للخامة. تكلفتها محسوبة بالفعل ضمن تكلفة الخامة التي فوقها.',
+  'estimate.componentsNote': 'الصفوف المزاحة هي الخامات المكوّنة للخامة. تكلفتها محسوبة بالفعل ضمن تكلفة الخامة التي فوقها.',
 
   'actual.title': 'النتائج الفعلية',
   'actual.start': 'تاريخ البدء الفعلي',

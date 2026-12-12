@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { cleanKey, getApiKey, KEY_URL, looksLikeKey, setApiKey } from '../gemini';
 import { useStore } from '../store';
+import Icon from './Icon';
 
 const readClipboard = async (): Promise<string> => {
   try {
@@ -44,7 +45,7 @@ export default function GeminiKey({ onChange }: { onChange?: (key: string) => vo
   if (key)
     return (
       <div className="row-inline">
-        <span>✓ {t('receipt.keySaved', { end: key.slice(-4) })}</span>
+        <span className="key-ok"><Icon name="check" /> {t('receipt.keySaved', { end: key.slice(-4) })}</span>
         <button className="btn small danger" onClick={() => save('')}>{t('receipt.keyRemove')}</button>
       </div>
     );
@@ -79,7 +80,7 @@ export default function GeminiKey({ onChange }: { onChange?: (key: string) => vo
                   else setDraft(text);
                 }}
               >
-                📋 {t('receipt.paste')}
+                <Icon name="paste" /> {t('receipt.paste')}
               </button>
             )}
             <button className="btn" disabled={!valid} onClick={() => save(draft)}>{t('common.save')}</button>
