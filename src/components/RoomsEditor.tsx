@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { roomFloorArea, roomWallArea } from '../estimate';
 import { useStore } from '../store';
 import type { Flat, Room } from '../types';
 import { uid } from '../utils';
+import PlanScan from './PlanScan';
 import { Empty, Field, NumInput } from './ui';
 
 export default function RoomsEditor({ flat, setFlat }: { flat: Flat; setFlat: (fn: (f: Flat) => Flat) => void }) {
   const { data, t, label, num } = useStore();
+  const [scanning, setScanning] = useState(false);
 
   const setRoom = (id: string, patch: Partial<Room>) =>
     setFlat((f) => ({ ...f, rooms: f.rooms.map((r) => (r.id === id ? { ...r, ...patch } : r)) }));
@@ -69,12 +72,14 @@ export default function RoomsEditor({ flat, setFlat }: { flat: Flat; setFlat: (f
       </div>
       <div className="btn-row">
         <button className="btn primary" onClick={addRoom}>+ {t('rooms.add')}</button>
+        <button className="btn" onClick={() => setScanning(true)}>📐 {t('plan.scan')}</button>
         {flat.rooms.length > 0 && (
           <span className="muted">
             {t('common.total')}: {num(totalFloor, 2)} {t('unit.m2')}
           </span>
         )}
       </div>
+      {scanning && <PlanScan setFlat={setFlat} onClose={() => setScanning(false)} />}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { getApiKey, scanReceipt, ScanError, type CostKind, type ReceiptLine, type ReceiptResult } from '../receipt';
+import { getApiKey, ScanError } from '../gemini';
+import { scanReceipt, type CostKind, type ReceiptLine, type ReceiptResult } from '../receipt';
 import { useStore } from '../store';
 import type { Flat } from '../types';
 import GeminiKey from './GeminiKey';

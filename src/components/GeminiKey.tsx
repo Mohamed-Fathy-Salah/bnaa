@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getApiKey, KEY_URL, looksLikeKey, setApiKey } from '../receipt';
+import { cleanKey, getApiKey, KEY_URL, looksLikeKey, setApiKey } from '../gemini';
 import { useStore } from '../store';
 
 const readClipboard = async (): Promise<string> => {
@@ -34,7 +34,7 @@ export default function GeminiKey({ onChange }: { onChange?: (key: string) => vo
   useEffect(() => {
     if (!waiting) return;
     const onFocus = async () => {
-      const text = (await readClipboard()).trim();
+      const text = cleanKey(await readClipboard());
       if (looksLikeKey(text)) save(text);
     };
     window.addEventListener('focus', onFocus);
@@ -65,16 +65,16 @@ export default function GeminiKey({ onChange }: { onChange?: (key: string) => vo
               type="password"
               autoComplete="off"
               spellCheck={false}
-              placeholder="AIza…"
+              placeholder="AIza… / AQ.…"
               aria-label={t('receipt.apiKey')}
               value={draft}
-              onChange={(e) => setDraft(e.target.value.trim())}
+              onChange={(e) => setDraft(cleanKey(e.target.value))}
             />
             {canPaste && (
               <button
                 className="btn"
                 onClick={async () => {
-                  const text = (await readClipboard()).trim();
+                  const text = cleanKey(await readClipboard());
                   if (looksLikeKey(text)) save(text);
                   else setDraft(text);
                 }}
