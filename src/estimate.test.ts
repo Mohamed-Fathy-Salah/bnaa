@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { componentWouldCycle, estimateFlat, wouldCycle } from './estimate';
 import { duplicateFlat } from './flatOps';
 import type { Flat, FlatStep, Material } from './types';
-import { daysBetween, rangeOf } from './utils';
+import { daysBetween, flipRange, rangeOf } from './utils';
 
 const paint: Material = {
   id: 'paint',
@@ -17,6 +17,7 @@ const paint: Material = {
   roomCategoryIds: [],
   autoAdd: true,
   components: [],
+  timeEntry: 'daysPerUnit',
 };
 
 const tiles: Material = {
@@ -97,6 +98,27 @@ describe('estimateFlat', () => {
   it('survives dependency cycles', () => {
     const est = estimateFlat(flat([step('a', 'paint', ['b']), step('b', 'paint', ['a'])]), [paint]);
     expect(Number.isFinite(est.days.max)).toBe(true);
+  });
+});
+
+describe('units per day', () => {
+  it('turns a rate into days, fastest rate giving the fewest days', () => {
+    const byRate: Material = { ...paint, timeEntry: 'unitsPerDay', unitsPerDay: { from: 5, to: 10 }, daysPerUnit: { from: 99 } };
+    const est = estimateFlat(flat([step('s1', 'paint')]), [byRate]);
+    // 66 m² at 5–10 m²/day
+    expect(est.days.min).toBeCloseTo(6.6);
+    expect(est.days.max).toBeCloseTo(13.2);
+  });
+
+  it('treats a missing rate as no time', () => {
+    const empty: Material = { ...paint, timeEntry: 'unitsPerDay', unitsPerDay: { from: 0 } };
+    expect(estimateFlat(flat([step('s1', 'paint')]), [empty]).days).toEqual({ min: 0, max: 0 });
+  });
+
+  it('flips entered values both ways', () => {
+    expect(flipRange({ from: 0.05, to: 0.1 })).toEqual({ from: 20, to: 10 });
+    expect(flipRange({ from: 3, to: null })).toEqual({ from: 0.333, to: null });
+    expect(flipRange({ from: 0 })).toEqual({ from: 0, to: undefined });
   });
 });
 

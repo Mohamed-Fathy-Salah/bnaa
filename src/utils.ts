@@ -12,6 +12,18 @@ export const rangeOf = (r: Range): MinMax => {
   return { min: Math.min(from, to), max: Math.max(from, to) };
 };
 
+/** 1/x for a rate, with 0 (not entered) staying 0. */
+const inv = (x: number) => (x > 0 ? 1 / x : 0);
+
+/** Days per unit from units per day: the fastest rate gives the fewest days. */
+export const invertRange = (r: MinMax): MinMax => ({ min: inv(r.max), max: inv(r.min) });
+
+/** Turns a days-per-unit range into units per day or back, keeping three significant digits. */
+export const flipRange = (r: Range): Range => {
+  const f = (x: number) => Number(inv(x).toPrecision(3));
+  return { from: f(Number(r.from) || 0), to: r.to === undefined || r.to === null || Number.isNaN(r.to) ? r.to : f(r.to) };
+};
+
 export const zero = (): MinMax => ({ min: 0, max: 0 });
 export const add = (a: MinMax, b: MinMax): MinMax => ({ min: a.min + b.min, max: a.max + b.max });
 export const scale = (a: MinMax, k: number): MinMax => ({ min: a.min * k, max: a.max * k });

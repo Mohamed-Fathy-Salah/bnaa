@@ -1,5 +1,5 @@
 import type { Flat, FlatStep, ID, Material, MaterialRoomScope, MinMax, QuantityBasis, Room, RoomScope } from './types';
-import { add, rangeOf, scale, zero } from './utils';
+import { add, invertRange, rangeOf, scale, zero } from './utils';
 
 export const roomFloorArea = (r: Room) => r.length * r.width;
 export const roomWallArea = (r: Room) => 2 * (r.length + r.width) * r.height;
@@ -28,6 +28,10 @@ export const materialAppliesTo = (m: Material, r: Room) => m.roomCategoryIds.len
 
 export const lineCovers = (scope: MaterialRoomScope, m: Material, r: Room) =>
   scope === 'auto' ? materialAppliesTo(m, r) : inScope(scope, r.id);
+
+/** Days to finish one unit, whichever way the time was entered. */
+export const daysPerUnitOf = (m: Material): MinMax =>
+  m.timeEntry === 'unitsPerDay' ? invertRange(rangeOf(m.unitsPerDay ?? { from: 0 })) : rangeOf(m.daysPerUnit);
 
 export const computedQty = (m: Material, r: Room) => basisValue(m.basis, r) * (m.factor || 0);
 
@@ -154,7 +158,7 @@ export function estimateStepLines(step: FlatStep, flat: Flat, materials: Map<ID,
         qty,
         material: components.reduce((a, c) => add(a, c.material), scale(rangeOf(m.materialPrice), qty)),
         worker: scale(rangeOf(m.workerPrice), qty),
-        days: scale(rangeOf(m.daysPerUnit), qty),
+        days: scale(daysPerUnitOf(m), qty),
         components,
       });
     }

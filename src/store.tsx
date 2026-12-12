@@ -35,6 +35,7 @@ export function normalizeData(raw: unknown): AppData {
       factor: m.factor ?? 1,
       basis: m.basis ?? 'manual',
       components: m.components ?? [],
+      timeEntry: m.timeEntry === 'unitsPerDay' ? 'unitsPerDay' : 'daysPerUnit',
     })),
     stepTemplates: ((raw.stepTemplates as AppData['stepTemplates']) ?? d.stepTemplates).map((s) => ({
       ...s,

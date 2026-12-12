@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { ChipSelect, Empty, Field, Modal, NumInput, RangeInput } from '../components/ui';
-import { componentWouldCycle } from '../estimate';
+import { componentWouldCycle, daysPerUnitOf } from '../estimate';
 import { rename, useStore } from '../store';
 import { BASES, UNITS, type Material } from '../types';
-import { rangeOf, uid } from '../utils';
+import { flipRange, rangeOf, uid } from '../utils';
 
 const blank = (categoryId: string): Material => ({
   id: uid(),
@@ -18,6 +18,7 @@ const blank = (categoryId: string): Material => ({
   roomCategoryIds: [],
   autoAdd: true,
   components: [],
+  timeEntry: 'daysPerUnit',
 });
 
 function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => void }) {
@@ -79,7 +80,30 @@ function MaterialForm({ initial, onClose }: { initial: Material; onClose: () => 
         )}
         <RangeInput label={`${t('materials.materialPrice')} (${data.settings.currency})`} value={m.materialPrice} onChange={(r) => setM({ ...m, materialPrice: r })} />
         <RangeInput label={`${t('materials.workerPrice')} (${data.settings.currency})`} value={m.workerPrice} onChange={(r) => setM({ ...m, workerPrice: r })} />
-        <RangeInput label={t('materials.daysPerUnit')} value={m.daysPerUnit} onChange={(r) => setM({ ...m, daysPerUnit: r })} />
+        <div>
+          {m.timeEntry === 'unitsPerDay' ? (
+            <RangeInput
+              label={t('materials.unitsPerDay', { unit: t(`unit.${m.unit}`) })}
+              value={m.unitsPerDay ?? { from: 0 }}
+              onChange={(r) => setM({ ...m, unitsPerDay: r })}
+            />
+          ) : (
+            <RangeInput label={t('materials.daysPerUnit')} value={m.daysPerUnit} onChange={(r) => setM({ ...m, daysPerUnit: r })} />
+          )}
+          <button
+            type="button"
+            className="btn small ghost"
+            onClick={() =>
+              setM(
+                m.timeEntry === 'unitsPerDay'
+                  ? { ...m, timeEntry: 'daysPerUnit', daysPerUnit: flipRange(m.unitsPerDay ?? { from: 0 }) }
+                  : { ...m, timeEntry: 'unitsPerDay', unitsPerDay: flipRange(m.daysPerUnit) },
+              )
+            }
+          >
+            ⇄ {m.timeEntry === 'unitsPerDay' ? t('materials.daysPerUnit') : t('materials.unitsPerDay', { unit: t(`unit.${m.unit}`) })}
+          </button>
+        </div>
         <div className="field span-2">
           <span className="field-label">{t('materials.rooms')}</span>
           <ChipSelect options={data.roomCategories} selected={m.roomCategoryIds} onChange={(ids) => setM({ ...m, roomCategoryIds: ids })} />
@@ -208,7 +232,11 @@ export default function MaterialsPage() {
                 <dl className="item-facts">
                   <div><dt>{t('estimate.material')}</dt><dd>{moneyRange(rangeOf(m.materialPrice))}</dd></div>
                   <div><dt>{t('estimate.worker')}</dt><dd>{moneyRange(rangeOf(m.workerPrice))}</dd></div>
-                  <div><dt>{t('materials.daysPerUnit')}</dt><dd>{numRange(rangeOf(m.daysPerUnit), 3)}</dd></div>
+                  {m.timeEntry === 'unitsPerDay' ? (
+                    <div><dt>{t('materials.unitsPerDay', { unit: t(`unit.${m.unit}`) })}</dt><dd>{numRange(rangeOf(m.unitsPerDay ?? { from: 0 }), 3)}</dd></div>
+                  ) : (
+                    <div><dt>{t('materials.daysPerUnit')}</dt><dd>{numRange(daysPerUnitOf(m), 3)}</dd></div>
+                  )}
                 </dl>
                 <div className="item-actions">
                   <button className="btn ghost" onClick={() => setEditing(m)}>{t('common.edit')}</button>

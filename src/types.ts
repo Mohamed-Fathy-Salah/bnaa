@@ -38,6 +38,8 @@ export interface MaterialComponent {
   qty: number;
 }
 
+export type TimeEntry = 'daysPerUnit' | 'unitsPerDay';
+
 export interface Material extends Named {
   categoryId: ID;
   unit: Unit;
@@ -48,8 +50,12 @@ export interface Material extends Named {
   materialPrice: Range;
   /** workmanship price per unit */
   workerPrice: Range;
-  /** days needed to finish one unit */
+  /** days needed to finish one unit; used when timeEntry is 'daysPerUnit' */
   daysPerUnit: Range;
+  /** units finished per day; used when timeEntry is 'unitsPerDay' */
+  unitsPerDay?: Range;
+  /** which of the two the user entered the time as */
+  timeEntry: TimeEntry;
   /** room categories this material applies to by default (empty = all) */
   roomCategoryIds: ID[];
   /** added automatically when its step is added to a flat */
