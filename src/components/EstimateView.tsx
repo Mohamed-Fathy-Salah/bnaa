@@ -142,6 +142,56 @@ export default function EstimateView({ flat, est }: { flat: Flat; est: FlatEstim
         </div>
         {est.materials.some((a) => a.components.length) && <p className="hint">{t('estimate.componentsNote')}</p>}
       </section>
+
+      <section className="card">
+        <h2>{t('estimate.shopping')}</h2>
+        <p className="muted">{t('estimate.shoppingHint')}</p>
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>{t('materials.title')}</th>
+                <th>{t('estimate.qty')}</th>
+                <th>{t('estimate.material')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {est.purchases.map((p) => {
+                const m = materials.get(p.materialId);
+                const unit = m ? t(`unit.${m.unit}`) : '';
+                // a single direct use needs no breakdown
+                const showSources = p.sources.length > 1 || p.sources[0]?.via.length > 0;
+                return (
+                  <Fragment key={p.materialId}>
+                    <tr>
+                      <td>{label(m)}</td>
+                      <td>{num(p.qty, 2)} {unit}</td>
+                      <td>{moneyRange(p.material)}</td>
+                    </tr>
+                    {showSources &&
+                      p.sources.map((s) => (
+                        <tr key={`${s.stepId}/${s.via.join('/')}`} className="small muted">
+                          <td style={{ paddingInlineStart: '1.85rem' }}>
+                            ↳ {label(flat.steps.find((x) => x.id === s.stepId))} ·{' '}
+                            {s.via.length ? s.via.map((id) => label(materials.get(id))).join(' › ') : t('estimate.direct')}
+                          </td>
+                          <td>{num(s.qty, 2)} {unit}</td>
+                          <td />
+                        </tr>
+                      ))}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th colSpan={2}>{t('common.total')}</th>
+                <td>{moneyRange(est.material)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

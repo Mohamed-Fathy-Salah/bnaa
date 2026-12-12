@@ -152,6 +152,22 @@ describe('material components', () => {
     expect(est.materials[0].components[0].qty).toBeCloseTo((12 + 4) * 1.1 * 0.5);
   });
 
+  it('groups the same material across steps and component levels in the shopping list', () => {
+    // tiles in step s1 (2.2 mix → 4.4 cement), cement used directly in step s2 on all floors: 12 + 4 = 16
+    const directCement = { ...cement, basis: 'floorArea' as const };
+    const est = estimateFlat(flat([step('s1', 'tiles'), step('s2', 'cement')]), [tilesWithMix, mix, directCement, sand]);
+    const c = est.purchases.find((p) => p.materialId === 'cement')!;
+    expect(c.qty).toBeCloseTo(20.4);
+    expect(c.material.min).toBeCloseTo(204);
+    expect(c.sources.map((s) => [s.stepId, s.via.join('>'), +s.qty.toFixed(2)])).toEqual([
+      ['s1', 'tiles>mix', 4.4],
+      ['s2', '', 16],
+    ]);
+    // own costs add up to the flat's material total, so nothing is counted twice
+    const sum = est.purchases.reduce((a, p) => a + p.material.max, 0);
+    expect(sum).toBeCloseTo(est.material.max);
+  });
+
   it('cuts cycles in the data', () => {
     const loop = { ...mix, components: [...mix.components, { materialId: 'tiles', qty: 1 }] };
     const est = estimateFlat(flat([step('s1', 'tiles')]), [tilesWithMix, loop, cement, sand]);

@@ -175,6 +175,9 @@ const en = {
   'estimate.start': 'Start (day)',
   'estimate.qty': 'Qty',
   'estimate.empty': 'Add rooms and steps to see an estimate.',
+  'estimate.shopping': 'Shopping list',
+  'estimate.shoppingHint': 'Everything to buy, with each material counted once across all steps, including what goes into other materials. Indented rows show where it is used.',
+  'estimate.direct': 'used directly',
   'estimate.componentsNote': 'Indented rows (↳) are the materials a material is made of. Their cost is already included in the material’s cost above them.',
 
   'actual.title': 'Actual results',
@@ -482,6 +485,9 @@ const ar: Record<TKey, string> = {
   'estimate.start': 'البداية (يوم)',
   'estimate.qty': 'الكمية',
   'estimate.empty': 'أضف الغرف والمراحل لرؤية التقدير.',
+  'estimate.shopping': 'قائمة المشتريات',
+  'estimate.shoppingHint': 'كل ما يلزم شراؤه، وكل خامة محسوبة مرة واحدة عبر كل المراحل، بما فيها ما يدخل في خامات أخرى. الصفوف المزاحة توضح أين تُستخدم.',
+  'estimate.direct': 'مباشرة',
   'estimate.componentsNote': 'الصفوف المزاحة (↳) هي الخامات المكوّنة للخامة. تكلفتها محسوبة بالفعل ضمن تكلفة الخامة التي فوقها.',
 
   'actual.title': 'النتائج الفعلية',

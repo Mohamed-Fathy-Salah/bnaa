@@ -76,9 +76,26 @@ export interface MaterialAggregate extends Totals {
   components: ComponentEstimate[];
 }
 
+/** Where part of a purchase is used: a step, and the chain of materials it is inside (empty when used directly). */
+export interface PurchaseSource {
+  stepId: ID;
+  via: ID[];
+  qty: number;
+}
+
+/** Everything of one material the flat needs, directly or inside other materials. `material` is its own price only. */
+export interface Purchase {
+  materialId: ID;
+  qty: number;
+  material: MinMax;
+  sources: PurchaseSource[];
+}
+
 export interface FlatEstimate extends Totals {
   steps: StepEstimate[];
   materials: MaterialAggregate[];
+  /** shopping list: one entry per material, summed over all steps and component levels */
+  purchases: Purchase[];
   /** sum of all step durations, i.e. if nothing overlapped */
   sequentialDays: MinMax;
 }
@@ -228,7 +245,36 @@ export function estimateFlat(flat: Flat, materialList: Material[]): FlatEstimate
     }
   }
 
-  return { ...totals, steps, materials: [...agg.values()], sequentialDays };
+  return { ...totals, steps, materials: [...agg.values()], purchases: purchaseList(steps, materials), sequentialDays };
+}
+
+function purchaseList(steps: StepEstimate[], materials: Map<ID, Material>): Purchase[] {
+  const out = new Map<ID, Purchase>();
+  const addUse = (materialId: ID, qty: number, stepId: ID, via: ID[]) => {
+    const m = materials.get(materialId);
+    if (!m) return;
+    const p = out.get(materialId) ?? { materialId, qty: 0, material: zero(), sources: [] };
+    p.qty += qty;
+    p.material = add(p.material, scale(rangeOf(m.materialPrice), qty));
+    const key = via.join('/');
+    const src = p.sources.find((s) => s.stepId === stepId && s.via.join('/') === key);
+    if (src) src.qty += qty;
+    else p.sources.push({ stepId, via, qty });
+    out.set(materialId, p);
+  };
+  const walk = (components: ComponentEstimate[], stepId: ID, via: ID[]) => {
+    for (const c of components) {
+      addUse(c.materialId, c.qty, stepId, via);
+      walk(c.components, stepId, [...via, c.materialId]);
+    }
+  };
+  for (const s of steps) {
+    for (const l of s.lines) {
+      addUse(l.materialId, l.qty, s.stepId, []);
+      walk(l.components, s.stepId, [l.materialId]);
+    }
+  }
+  return [...out.values()];
 }
 
 /** Returns true if making `stepId` depend on `candidate` would create a cycle. */
